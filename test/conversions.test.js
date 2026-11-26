@@ -252,3 +252,31 @@ describe('Helmert accuracy characterisation', () => {
     }
   });
 });
+
+// ── Absolute Helmert accuracy against an official OS reference point ─────────
+//
+// Round-trip tests cannot catch a wrong rotation convention: a transposed
+// rotation matrix still inverts cleanly. This compares one-way results with
+// the official OS OSTN15 worked example (ETRS89 ≈ WGS84 at this accuracy).
+
+describe('Helmert absolute accuracy (OS OSTN15 worked example)', () => {
+  const ETRS89 = { lat: 52.658007833, lon: 1.716073973 };
+  const EN     = { easting: 651_409.804, northing: 313_177.450 };
+  const M_PER_DEG_LAT = 111_320;
+  const metres = (a, b) => Math.hypot(
+    (a.lat - b.lat) * M_PER_DEG_LAT,
+    (a.lon - b.lon) * M_PER_DEG_LAT * Math.cos(b.lat * Math.PI / 180),
+  );
+
+  it('E/N → WGS84 is within the Helmert budget (< 5 m)', () => {
+    const wgs = enToWgs84(EN.easting, EN.northing);
+    const err = metres(wgs, ETRS89);
+    assert.ok(err < 5, `E/N → WGS84 error ${err.toFixed(2)} m exceeds 5 m`);
+  });
+
+  it('WGS84 → E/N is within the Helmert budget (< 5 m)', () => {
+    const { easting, northing } = wgs84ToEN(ETRS89.lat, ETRS89.lon);
+    const err = Math.hypot(easting - EN.easting, northing - EN.northing);
+    assert.ok(err < 5, `WGS84 → E/N error ${err.toFixed(2)} m exceeds 5 m`);
+  });
+});

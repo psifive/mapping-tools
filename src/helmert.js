@@ -7,9 +7,13 @@
  *
  * Rotation matrix for small angles (Position Vector convention):
  *
- *   ⎡  1    rz  -ry ⎤
- *   ⎢ -rz    1   rx ⎥
- *   ⎣  ry  -rx    1 ⎦
+ *   ⎡  1   -rz   ry ⎤
+ *   ⎢  rz    1  -rx ⎥
+ *   ⎣ -ry   rx    1 ⎦
+ *
+ * The transposed matrix is the Coordinate Frame convention. It still
+ * round-trips cleanly but puts one-way results ~28 m out, so the accuracy
+ * tests compare against an official OS reference point.
  */
 
 const ARC_SEC_TO_RAD = Math.PI / (180 * 3600);
@@ -33,9 +37,9 @@ export function applyHelmert(X, Y, Z, params) {
   const sf = 1 + params.s * 1e-6;           // scale factor
 
   return {
-    X: tx + sf * (      X + rz * Y - ry * Z),
-    Y: ty + sf * (-rz * X +     Y  + rx * Z),
-    Z: tz + sf * ( ry * X - rx * Y +      Z),
+    X: tx + sf * (      X - rz * Y + ry * Z),
+    Y: ty + sf * ( rz * X +     Y  - rx * Z),
+    Z: tz + sf * (-ry * X + rx * Y +      Z),
   };
 }
 
